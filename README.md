@@ -1,0 +1,72 @@
+<h1 align="center">unapp</h1>
+
+<p align="center"><b>Control any Bluetooth gadget without its app.</b><br>
+Use the app once while your phone records. unapp works out the protocol and writes a Python driver.</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/sinayokotech/unapp/main/docs/demo.svg" alt="unapp finds three commands in a capture, with their parameters and checksum, and writes lamp.py" width="800">
+</p>
+
+LED strips, desk lamps, fans, toys, label printers: many only work through an app that wants an account, shows ads, or will disappear one day. People reverse engineer them by hand, one gadget at a time, staring at hex dumps. unapp does the boring part.
+
+## Try it now, no hardware needed
+
+```bash
+git clone https://github.com/sinayokotech/unapp.git
+cd unapp
+pip install .
+python examples/make_demo_capture.py demo.log
+unapp demo.log -o lamp.py
+python lamp.py
+```
+
+The demo capture is synthetic: it imitates a small LED lamp.
+
+## With your own gadget
+
+1. **Record.** On Android, open *Developer options*, set *Enable Bluetooth HCI snoop log* to **Enabled**, then turn Bluetooth off and on.
+2. **Use the app.** Connect, then press one button at a time, with a few seconds between presses. Move each slider to at least three positions. Note what you did and when.
+3. **Get the log.** With [adb](https://developer.android.com/tools/adb) installed: `adb bugreport bugreport.zip`
+4. **Generate the driver.**
+
+```bash
+unapp bugreport.zip                                    # see what was found
+unapp bugreport.zip -d C0:FF:EE:12:34:56 -o lamp.py    # write the driver
+pip install bleak
+python lamp.py command_2 255 0 0                       # red, without the app
+```
+
+Match the `sent at` times with your notes to know what each command does, then rename the functions.
+
+> A capture holds **everything** your phone sent over Bluetooth, keyboards and watches included. unapp runs offline and uploads nothing. Do not post your capture in public.
+
+## What it works out
+
+- **Commands**: messages are grouped by the bytes they share.
+- **Parameters**: the bytes that change, with the values seen.
+- **Checksums**: sum, negated sum, XOR, CRC-8, CRC-8/MAXIM and CRC-16/MODBUS, with a header or footer byte left out if needed. A checksum is only reported if it holds for every message of that length, with at least three different ones.
+- **The driver**: one readable file that recomputes the checksum, so you can send values the app never sent.
+
+No AI and no guessing by name: the same capture always gives the same result.
+
+## Limits
+
+- Tested on synthetic captures so far. Reports from real gadgets are very welcome.
+- Bluetooth Low Energy only, with Android logs (btsnoop).
+- Gadgets that encrypt their own messages, use a rolling counter or need a login handshake will not work with a simple replay.
+- The fewer messages you record, the less it can tell a command from a parameter.
+- If Android cached the gadget's services, UUIDs are missing: forget the device, restart Bluetooth and record again.
+
+Use it on devices you own. Be careful with anything that heats, moves, locks or touches your health.
+
+## Contributing
+
+The most useful report says which gadget, what you pressed, and what unapp printed. To add a checksum, add a function to `unapp/checksums.py`. Run the tests with:
+
+```bash
+python -m unittest discover -s tests
+```
+
+## License
+
+MIT

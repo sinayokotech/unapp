@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 584" font-family="Consolas, Menlo, monospace" font-size="14">
+<rect width="800" height="584" rx="10" fill="#0d1117"/>
+<circle cx="22" cy="20" r="6" fill="#ff5f56"/>
+<circle cx="42" cy="20" r="6" fill="#ffbd2e"/>
+<circle cx="62" cy="20" r="6" fill="#27c93f"/>
+<text x="20" y="56" fill="#7ee787" xml:space="preserve">$ unapp demo.log -o lamp.py</text>
+<text x="20" y="76" fill="#c9d1d9" xml:space="preserve">C0:FF:EE:12:34:56: 3 commands, 1 notifications</text>
+<text x="20" y="96" fill="#c9d1d9" xml:space="preserve"></text>
+<text x="20" y="116" fill="#79c0ff" xml:space="preserve">  command_1  7E 04 01 [b3] 00 00 ck</text>
+<text x="20" y="136" fill="#c9d1d9" xml:space="preserve">    sent at   1.5s, 3.0s, 4.5s</text>
+<text x="20" y="156" fill="#c9d1d9" xml:space="preserve">    b3        0 or 1</text>
+<text x="20" y="176" fill="#c9d1d9" xml:space="preserve">    checksum  sum8 over bytes 0-5</text>
+<text x="20" y="196" fill="#c9d1d9" xml:space="preserve">    to        0000fff3-0000-1000-8000-00805f9b34fb</text>
+<text x="20" y="216" fill="#c9d1d9" xml:space="preserve"></text>
+<text x="20" y="236" fill="#79c0ff" xml:space="preserve">  command_2  7E 05 03 [b3] [b4] [b5] ck</text>
+<text x="20" y="256" fill="#c9d1d9" xml:space="preserve">    sent at   6.0s, 7.5s, 9.0s, 10.5s, 12.0s, ...</text>
+<text x="20" y="276" fill="#c9d1d9" xml:space="preserve">    b3        0..255</text>
+<text x="20" y="296" fill="#c9d1d9" xml:space="preserve">    b4        0..255</text>
+<text x="20" y="316" fill="#c9d1d9" xml:space="preserve">    b5        0..255</text>
+<text x="20" y="336" fill="#c9d1d9" xml:space="preserve">    checksum  sum8 over bytes 0-5</text>
+<text x="20" y="356" fill="#c9d1d9" xml:space="preserve">    to        0000fff3-0000-1000-8000-00805f9b34fb</text>
+<text x="20" y="376" fill="#c9d1d9" xml:space="preserve"></text>
+<text x="20" y="396" fill="#79c0ff" xml:space="preserve">  command_3  7E 01 02 [b3] 00 00 ck</text>
+<text x="20" y="416" fill="#c9d1d9" xml:space="preserve">    sent at   15.0s, 16.5s, 18.0s, 19.5s, 21.0s</text>
+<text x="20" y="436" fill="#c9d1d9" xml:space="preserve">    b3        10..100</text>
+<text x="20" y="456" fill="#c9d1d9" xml:space="preserve">    checksum  sum8 over bytes 0-5</text>
+<text x="20" y="476" fill="#c9d1d9" xml:space="preserve">    to        0000fff3-0000-1000-8000-00805f9b34fb</text>
+<text x="20" y="496" fill="#c9d1d9" xml:space="preserve"></text>
+<text x="20" y="516" fill="#c9d1d9" xml:space="preserve">driver written to lamp.py</text>
+<text x="20" y="536" fill="#c9d1d9" xml:space="preserve"></text>
+<text x="20" y="556" fill="#7ee787" xml:space="preserve">$ python lamp.py command_2 255 0 0</text>
+</svg>

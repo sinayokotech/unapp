@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unapp"
+version = "0.1.0"
+description = "Control any Bluetooth gadget without its app: turn a capture into a Python driver."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["bluetooth", "ble", "reverse-engineering", "btsnoop", "gatt", "iot", "home-automation"]
+
+[project.urls]
+Homepage = "https://github.com/sinayokotech/unapp"
+
+[project.scripts]
+unapp = "unapp.cli:main"
+
+[tool.setuptools]
+packages = ["unapp"]
