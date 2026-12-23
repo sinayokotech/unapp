@@ -9,12 +9,19 @@ Use the app once while your phone records. unapp works out the protocol and writ
 
 LED strips, desk lamps, fans, toys, label printers: many only work through an app that wants an account, shows ads, or will disappear one day. People reverse engineer them by hand, one gadget at a time, staring at hex dumps. unapp does the boring part.
 
+## Install
+
+Requires Python 3.10+. No dependencies.
+
+```bash
+pip install unapp
+```
+
 ## Try it now, no hardware needed
 
 ```bash
 git clone https://github.com/sinayokotech/unapp.git
 cd unapp
-pip install .
 python examples/make_demo_capture.py demo.log
 unapp demo.log -o lamp.py
 python lamp.py
