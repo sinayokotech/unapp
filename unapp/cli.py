@@ -3,7 +3,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from .analyze import find_commands
+from .analyze import find_commands, looks_encrypted
 from .capture import NOTIFICATIONS, CaptureError, parse, read_file
 from .generate import driver
 
@@ -12,6 +12,8 @@ def pattern(c):
     out = [f"{b:02X}" for b in c.template]
     for i in c.params:
         out[i] = f"[b{i}]"
+    if c.counter is not None:
+        out[c.counter] = "nn"
     if c.checksum:
         for i in range(c.checksum.pos, c.checksum.pos + c.checksum.width):
             out[i] = "ck"
@@ -21,6 +23,8 @@ def pattern(c):
 def show(device, ops, commands):
     replies = sum(o.kind in NOTIFICATIONS.values() for o in ops)
     print(f"{device}: {len(commands)} commands, {replies} notifications")
+    if looks_encrypted(ops):
+        print("  warning: these messages look encrypted, their bytes cannot be explained, only replayed")
     for c in commands:
         times = ", ".join(f"{o.time:.1f}s" for o in c.ops[:5]) + (", ..." if len(c.ops) > 5 else "")
         print(f"\n  {c.name}  {pattern(c)}")
@@ -29,6 +33,8 @@ def show(device, ops, commands):
             values = sorted({o.value[i] for o in c.ops})
             text = " or ".join(map(str, values)) if len(values) < 4 else f"{values[0]}..{values[-1]}"
             print(f"    b{i:<8} {text}")
+        if c.counter is not None:
+            print(f"    counter   byte {c.counter} goes up by one with every message")
         if c.checksum:
             print(f"    checksum  {c.checksum.func.__name__} over bytes {c.checksum.start}-{c.checksum.pos - 1}")
         print(f"    to        {c.ops[0].uuid or f'handle 0x{c.ops[0].handle:04X} (UUID not in this capture)'}")

@@ -44,16 +44,28 @@ Match the `sent at` times with your notes to know what each command does, then r
 
 - **Commands**: messages are grouped by the bytes they share.
 - **Parameters**: the bytes that change, with the values seen.
-- **Checksums**: sum, negated sum, XOR, CRC-8, CRC-8/MAXIM and CRC-16/MODBUS, with a header or footer byte left out if needed. A checksum is only reported if it holds for every message of that length, with at least three different ones.
+- **Checksums**: sum, negated sum, XOR, CRC-8, CRC-8/MAXIM and CRC-16/MODBUS, with a header or footer byte left out if needed. A checksum is only reported if it holds for every message of that length, with enough different ones to rule out a coincidence.
+- **Message counters**: some gadgets number their messages, the driver does it too.
 - **The driver**: one readable file that recomputes the checksum, so you can send values the app never sent.
 
 No AI and no guessing by name: the same capture always gives the same result.
 
+## Checked against real gadgets
+
+These lamps were reverse engineered by hand by [@8none1](https://github.com/8none1), who also published the captures. unapp was run on 8 of them:
+
+| Lamp | Result |
+|---|---|
+| [BJ_LED](https://github.com/8none1/bj_led) | Finds on, off, color and effects, as documented by hand |
+| [Zengge LEDnetWF](https://github.com/8none1/zengge_lednetwf) | Finds the message counter, the checksum and the color bytes, as documented by hand. With few messages, on, off and color can come out as one command |
+| [iDeal LED](https://github.com/8none1/idealLED) | Not decoded: the messages look encrypted, and unapp says so |
+
+The generated drivers rebuild all 409 captured messages byte for byte. They have **not** been used to control a physical gadget yet: if you try one, please open an issue, whether it works or not.
+
 ## Limits
 
-- Tested on synthetic captures so far. Reports from real gadgets are very welcome.
 - Bluetooth Low Energy only, with Android logs (btsnoop).
-- Gadgets that encrypt their own messages, use a rolling counter or need a login handshake will not work with a simple replay.
+- Gadgets that encrypt their own messages or need a login handshake will usually not work with a simple replay.
 - The fewer messages you record, the less it can tell a command from a parameter.
 - If Android cached the gadget's services, UUIDs are missing: forget the device, restart Bluetooth and record again.
 

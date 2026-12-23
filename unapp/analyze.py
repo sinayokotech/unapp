@@ -21,6 +21,7 @@ class Command:
     ops: list
     params: list  # indexes of the bytes that change
     checksum: Checksum | None
+    counter: int | None = None  # index of a byte that goes up by one with every message
 
     @property
     def template(self):
@@ -33,7 +34,11 @@ class Command:
 
 
 def find_checksum(messages):
-    """Find a checksum that holds for every message. Needs 3 distinct messages to rule out luck."""
+    """Find a checksum that holds for every message.
+
+    Needs 3 distinct messages to rule out luck. A message whose checksum also appears in the covered bytes
+    proves nothing: in (127, 0, 0, 127) the last byte could just as well be a copy of the first.
+    """
     messages = list(dict.fromkeys(messages))
     size = len(messages[0])
     for func in checksums.ALL:
@@ -42,8 +47,8 @@ def find_checksum(messages):
             pos = size - footer - width
             if footer and len({m[-1] for m in messages}) > 1:
                 continue
-            for start in (0, 1, 2):
-                if pos - start < 2 or len({m[start:pos] for m in messages}) < 3:
+            for start in range(pos - 1):
+                if len({m[start:pos] for m in messages if m[pos:pos + width] not in m[start:pos]}) < 3:
                     continue
                 if len({m[pos:pos + width] for m in messages}) > 1 and all(
                     func(m[start:pos]) == m[pos:pos + width] for m in messages
@@ -62,18 +67,45 @@ def cost(messages, skip):
 
 
 def split(messages, skip):
-    """Separate different commands: split on a byte only when it makes the description shorter."""
-    best, groups = cost(messages, skip), None
-    for i in varying(messages, skip):
-        by_value = defaultdict(list)
-        for m in messages:
-            by_value[m[i]].append(m)
-        total = sum(cost(g, skip) for g in by_value.values())
-        if total < best:
-            best, groups = total, list(by_value.values())
-    if groups is None:
+    """Separate different commands: split only when it makes the description shorter.
+
+    Only the first changing byte can tell commands apart: the ones after it are its parameters.
+    """
+    changing = varying(messages, skip)
+    if not changing:
         return [messages]
-    return [part for g in groups for part in split(g, skip)]
+    groups = defaultdict(list)
+    for m in messages:
+        groups[m[changing[0]]].append(m)
+    if sum(cost(g, skip) for g in groups.values()) >= cost(messages, skip):
+        return [messages]
+    return [part for g in groups.values() for part in split(g, skip)]
+
+
+def without(message, i):
+    return message if i is None else message[:i] + b"\0" + message[i + 1:]
+
+
+def find_counter(messages):
+    """Find a byte that goes up by one with every message, whatever the message is."""
+    for i in range(min(map(len, messages))):
+        rest = [without(m, i) for m in messages]
+        steps = [(b[i] - a[i]) % 256 == 1 for a, b in zip(messages, messages[1:])]
+        # A slider or a list of effects also counts up. Only a counter keeps going when the command changes.
+        across = [s for s, a, b in zip(steps, rest, rest[1:]) if a != b]
+        repeated = len(set(rest)) < len(set(messages))
+        if repeated and len(across) >= 3 and all(sum(s) >= 0.75 * len(s) for s in (steps, across)):
+            return i
+    return None
+
+
+def looks_encrypted(ops):
+    """Block-cipher sized messages that have no byte in common."""
+    groups = defaultdict(set)
+    for o in ops:
+        if o.kind in WRITES.values() and o.value and len(o.value) % 16 == 0:
+            groups[o.handle, len(o.value)].add(o.value)
+    return any(len(g) > 3 and len(varying(list(g), ())) == size for (_, size), g in groups.items())
 
 
 def find_commands(ops):
@@ -84,13 +116,19 @@ def find_commands(ops):
         plumbing = o.uuid is None and o.value in (b"\0\0", b"\1\0", b"\2\0")
         if o.kind in WRITES.values() and o.value and not plumbing:
             groups[o.handle, len(o.value)].append(o)
+    by_handle = defaultdict(list)
+    for o in sorted((o for g in groups.values() for o in g), key=lambda o: o.time):
+        by_handle[o.handle].append(o.value)
+    counters = {handle: find_counter(messages) for handle, messages in by_handle.items()}
     found = []
-    for group in groups.values():
+    for (handle, _), group in groups.items():
+        counter = counters[handle]
         messages = list(dict.fromkeys(o.value for o in group))
         check = find_checksum(messages)
         skip = range(check.pos, check.pos + check.width) if check else ()
-        for part in split(messages, skip):
-            found.append(Command("", [o for o in group if o.value in part], varying(part, skip), check))
+        for part in split(list(dict.fromkeys(without(m, counter) for m in messages)), skip):
+            same = [o for o in group if without(o.value, counter) in part]
+            found.append(Command("", same, varying(part, skip), check, counter))
     found.sort(key=lambda c: c.ops[0].time)
     for n, c in enumerate(found, 1):
         c.name = f"command_{n}"

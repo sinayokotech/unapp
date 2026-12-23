@@ -11,9 +11,11 @@ Rename the functions once you know what they do.
 """
 import asyncio
 import inspect
+import itertools
 import sys
 
 ADDRESS = "{device}"  # on macOS, use the UUID that bleak's scanner shows instead
+counter = itertools.count(1)  # some gadgets number their messages
 
 '''
 
@@ -48,7 +50,15 @@ if __name__ == "__main__":
 
 def function(c):
     end = c.checksum.pos if c.checksum else len(c.template)
-    body = lambda a, b: ", ".join(f"b{i}" if i in c.params else f"0x{c.template[i]:02X}" for i in range(a, b))
+
+    def byte(i):
+        if i == c.counter:
+            return "next(counter) & 0xFF"
+        return f"b{i}" if i in c.params else f"0x{c.template[i]:02X}"
+
+    def body(a, b):
+        return ", ".join(map(byte, range(a, b)))
+
     seen = "; ".join(" ".join(map(str, v)) for v in c.values[:4])
     doc = f"Sent {len(c.ops)}x by the app." + (f" Seen: {seen}" if c.params else "")
     lines = [f"def {c.name}({', '.join(f'b{i}' for i in c.params)}):", f'    """{doc}"""']

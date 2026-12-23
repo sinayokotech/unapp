@@ -15,7 +15,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "examples")]
 
 from make_demo_capture import COLOR, LAMP, LEVEL, POWER, UUID, Log, demo  # noqa: E402
 from unapp import checksums  # noqa: E402
-from unapp.analyze import find_checksum, find_commands  # noqa: E402
+from unapp.analyze import find_checksum, find_commands, looks_encrypted  # noqa: E402
 from unapp.capture import CaptureError, parse  # noqa: E402
 from unapp.cli import main  # noqa: E402
 from unapp.generate import driver  # noqa: E402
@@ -77,9 +77,9 @@ class Analysis(unittest.TestCase):
     def test_every_checksum_is_found(self):
         rng = random.Random(2)
         for func in checksums.ALL:
-            for start in (0, 1, 2):
+            for start in (0, 1, 2, 4):
                 for footer in (b"", b"\xef"):
-                    bodies = [b"\x7e\x05" + rng.randbytes(5) for _ in range(5)]
+                    bodies = [b"\x7e\x05\x11\x22" + rng.randbytes(5) for _ in range(5)]
                     k = find_checksum([b + func(b[start:]) + footer for b in bodies])
                     self.assertEqual((k.func, k.start), (func, start))
 
@@ -94,6 +94,45 @@ class Analysis(unittest.TestCase):
         self.assertEqual([len(c.ops) for c in commands], [3, 6, 5])
 
 
+    def commands(self, values):
+        log = Log()
+        log.connect()
+        log.discover()
+        for v in values:
+            log.write(v)
+        return find_commands(parse(log.data)[0])
+
+    def test_counter_and_late_checksum(self):
+        # Header with a message counter, then a payload with its own checksum.
+        payloads = [b"\x3b\x23\0\0", b"\x3b\x24\0\0"] * 4 + [bytes([0x3B, 0xA1, h, 100]) for h in (0, 20, 40, 60, 80, 120, 160, 200)]
+        commands = self.commands([bytes([0, n, 0x80, 0]) + p + checksums.sum8(p) for n, p in enumerate(payloads, 1)])
+        self.assertEqual({c.counter for c in commands}, {1})
+        self.assertEqual({c.checksum.func for c in commands}, {checksums.sum8})
+        self.assertEqual(commands[-1].params, [6])
+
+    def test_slider_is_not_a_counter(self):
+        command, = self.commands([bytes([0x7E, 1, v]) for v in range(20)])
+        self.assertEqual((command.counter, command.params), (None, [2]))
+
+    def test_effects_tried_in_order_are_not_a_counter(self):
+        commands = self.commands([bytes([0x69, 0x96, 3, kind, n, 1]) for kind in (4, 3) for n in range(10)])
+        self.assertEqual({c.counter for c in commands}, {None})
+
+    def test_primary_colors_stay_one_command(self):
+        colors = [(127, 0, 0, 127), (0, 127, 0, 127), (0, 0, 127, 127), (255, 255, 255, 255), (255, 0, 0, 255)]
+        command, = self.commands([b"\x69\x96\5\2" + bytes(c) for c in colors])
+        self.assertIsNone(command.checksum)
+
+    def test_encryption_warning(self):
+        rng = random.Random(4)
+        for make, expected in ((lambda: rng.randbytes(16), True), (lambda: b"\x7e" + rng.randbytes(15), False)):
+            log = Log()
+            log.connect()
+            for _ in range(6):
+                log.write(make())
+            self.assertEqual(looks_encrypted(parse(log.data)[0]), expected)
+
+
 class Driver(unittest.TestCase):
     def load(self, commands):
         module = types.ModuleType("lamp")
@@ -106,6 +145,16 @@ class Driver(unittest.TestCase):
         for c in commands:
             for o in c.ops:
                 self.assertEqual(getattr(module, c.name)(*(o.value[i] for i in c.params)), o.value)
+
+    def test_counter_restarts_in_the_driver(self):
+        log = Log()
+        log.connect()
+        log.discover()
+        for n in range(1, 9):
+            log.write(bytes([n, 0x3B, n % 2]))
+        command, = find_commands(parse(log.data)[0])
+        module = self.load([command])
+        self.assertEqual([module.command_1(1), module.command_1(0)], [b"\1\x3b\1", b"\2\x3b\0"])
 
     def test_builds_a_message_never_seen(self):
         module = self.load(find_commands(parse(demo())[0]))
