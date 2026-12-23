@@ -1,7 +1,28 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/sinayokotech/unapp/main/docs/logo.svg" alt="unapp logo" width="360">
+</p>
+
 <h1 align="center">unapp</h1>
 
-<p align="center"><b>Control any Bluetooth gadget without its app.</b><br>
-Use the app once while your phone records. unapp works out the protocol and writes a Python driver.</p>
+<p align="center"><em>Control any Bluetooth gadget without its app.</em></p>
+
+<p align="center">
+  <a href="https://pypi.org/project/unapp/"><img src="https://img.shields.io/pypi/v/unapp" alt="PyPI version"></a>
+  <a href="https://github.com/sinayokotech/unapp/actions/workflows/ci.yml"><img src="https://github.com/sinayokotech/unapp/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="no dependencies">
+  <a href="https://github.com/sinayokotech/unapp/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sinayokotech/unapp#install">Install</a> ·
+  <a href="https://github.com/sinayokotech/unapp#with-your-own-gadget">Your gadget</a> ·
+  <a href="https://github.com/sinayokotech/unapp#checked-against-real-gadgets">Real results</a> ·
+  <a href="https://github.com/sinayokotech/unapp#limits">Limits</a> ·
+  <a href="https://github.com/sinayokotech/unapp#contributing">Contributing</a>
+</p>
+
+Use the app once while your phone records. unapp works out the protocol and writes a Python driver you can read, edit and run.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/sinayokotech/unapp/main/docs/demo.svg" alt="unapp finds three commands in a capture, with their parameters and checksum, and writes lamp.py" width="800">
