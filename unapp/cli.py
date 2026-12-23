@@ -22,7 +22,7 @@ def pattern(c):
 
 def show(device, ops, commands):
     replies = sum(o.kind in NOTIFICATIONS.values() for o in ops)
-    print(f"{device}: {len(commands)} commands, {replies} notifications")
+    print(f"{device}: {len(commands)} command{'' if len(commands) == 1 else 's'}, {replies} notification{'' if replies == 1 else 's'}")
     if looks_encrypted(ops):
         print("  warning: these messages look encrypted, their bytes cannot be explained, only replayed")
     for c in commands:

@@ -25,10 +25,10 @@
 Use the app once while your phone records. unapp works out the protocol and writes a Python driver you can read, edit and run.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sinayokotech/unapp/main/docs/demo.svg" alt="unapp finds three commands in a capture, with their parameters and checksum, and writes lamp.py" width="800">
+  <img src="https://raw.githubusercontent.com/sinayokotech/unapp/main/docs/demo.svg" alt="Messages sent by an app to a real LED strip: off, on, green, red, blue, then a brightness slider. Below, the Python function unapp wrote from them." width="800">
 </p>
 
-LED strips, desk lamps, fans, toys, label printers: many only work through an app that wants an account, shows ads, or will disappear one day. People reverse engineer them by hand, one gadget at a time, staring at hex dumps. unapp does the boring part.
+LED strips, desk lamps, fans, toys, label printers: many only work through an app that wants an account, shows ads, or will disappear one day. People reverse engineer them by hand, one gadget at a time. unapp automates most of that work.
 
 ## Install
 
@@ -38,17 +38,14 @@ Requires Python 3.10+. No dependencies.
 pip install unapp
 ```
 
-## Try it now, no hardware needed
+## Try it on a real lamp capture
+
+The picture above comes from a BJ_LED strip, recorded by [@8none1](https://github.com/8none1/bj_led). Download [btsnoop_hci.2.log](https://github.com/8none1/bj_led/blob/main/bt_snoops/btsnoop_hci.2.log), then:
 
 ```bash
-git clone https://github.com/sinayokotech/unapp.git
-cd unapp
-python examples/make_demo_capture.py demo.log
-unapp demo.log -o lamp.py
-python lamp.py
+unapp btsnoop_hci.2.log               # list the commands
+unapp btsnoop_hci.2.log -o lamp.py    # write the driver
 ```
-
-The demo capture is synthetic: it imitates a small LED lamp.
 
 ## With your own gadget
 
@@ -59,9 +56,9 @@ The demo capture is synthetic: it imitates a small LED lamp.
 
 ```bash
 unapp bugreport.zip                                    # see what was found
-unapp bugreport.zip -d C0:FF:EE:12:34:56 -o lamp.py    # write the driver
+unapp bugreport.zip -d AA:BB:CC:DD:EE:FF -o lamp.py    # write the driver
 pip install bleak
-python lamp.py command_2 255 0 0                       # red, without the app
+python lamp.py                                         # list the commands you can send
 ```
 
 Match the `sent at` times with your notes to know what each command does, then rename the functions.
@@ -76,7 +73,7 @@ Match the `sent at` times with your notes to know what each command does, then r
 - **Message counters**: some gadgets number their messages, the driver does it too.
 - **The driver**: one readable file that recomputes the checksum, so you can send values the app never sent.
 
-No AI and no guessing by name: the same capture always gives the same result.
+The same capture always gives the same result.
 
 ## Checked against real gadgets
 

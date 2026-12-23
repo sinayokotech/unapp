@@ -11,9 +11,9 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT), str(ROOT / "examples")]
+sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
-from make_demo_capture import COLOR, LAMP, LEVEL, POWER, UUID, Log, demo  # noqa: E402
+from fake_capture import COLOR, LAMP, LEVEL, POWER, UUID, Log, demo  # noqa: E402
 from unapp import checksums  # noqa: E402
 from unapp.analyze import find_checksum, find_commands, looks_encrypted  # noqa: E402
 from unapp.capture import CaptureError, parse  # noqa: E402

@@ -1,6 +1,5 @@
-"""Build a synthetic capture of an imaginary LED lamp, to try unapp without hardware."""
+"""Build small btsnoop captures of an imaginary lamp for the tests."""
 import struct
-import sys
 
 LAMP = "C0:FF:EE:12:34:56"
 UUID = "0000fff3-0000-1000-8000-00805f9b34fb"
@@ -54,10 +53,3 @@ def demo():
         log.write(value)
     log.att(True, struct.pack("<BH", 0x1B, 0x10) + b"\x7e\x00\x01")
     return log.data
-
-
-if __name__ == "__main__":
-    path = sys.argv[1] if len(sys.argv) > 1 else "demo.log"
-    with open(path, "wb") as f:
-        f.write(demo())
-    print("wrote", path)
