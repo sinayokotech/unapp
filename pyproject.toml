@@ -14,7 +14,7 @@ dependencies = []
 keywords = ["bluetooth", "ble", "reverse-engineering", "btsnoop", "gatt", "iot", "home-automation"]
 
 [project.urls]
-Homepage = "https://github.com/sinayokotech/unapp"
+Homepage = "https://github.com/BanzoWorld/unapp"
 
 [project.scripts]
 unapp = "unapp.cli:main"
